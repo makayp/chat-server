@@ -19,9 +19,10 @@ const expressServer = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
 
+const liveOrigin = 'https://demochat.emmanuelp.dev';
 const io = new Server(expressServer, {
   cors: {
-    origin: ['https://demochat.emmanuelp.dev', 'https://chat-app-mkp.netlify.app'],
+    origin: [liveOrigin],
     methods: ['GET', 'POST'],
     allowedHeaders: ['Content-Type'],
     credentials: true,
@@ -32,8 +33,7 @@ const io = new Server(expressServer, {
 // The protected Vercel preview issues a short-lived, app-specific admission ticket.
 io.use((socket, next) => {
   if (process.env.DATA_SCOPE === 'live') {
-    const origin = socket.handshake.headers.origin;
-    if (origin === 'https://demochat.emmanuelp.dev' || origin === 'https://chat-app-mkp.netlify.app') return next();
+    if (socket.handshake.headers.origin === liveOrigin) return next();
     return next(new Error('Invalid origin'));
   }
   const ticket = String(socket.handshake.auth.ticket || '');
